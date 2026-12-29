@@ -9,26 +9,29 @@
     font-size: 2.125rem;
 }
 
-.rl-review-summary {
+.rl-review-summaries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
     margin-top: 2rem;
 }
 
-.rl-review-summary span:first-child {
+.rl-review-score {
     display: block;
     color: var(--color-terracotta);
-    font-size: 4.5rem;
+    font-size: 3.5rem;
     line-height: 1.1;
 }
 
-.rl-review-summary span:last-child {
+.rl-review-count {
     display: block;
-    margin-top: 0.75rem;
+    margin-top: 0.625rem;
     color: var(--color-olive);
     font-size: 0.9375rem;
 }
 
-.rl-reviews-intro .rl-text-link {
-    margin-top: 1.25rem;
+.rl-review-summary .rl-text-link {
+    margin-top: 0.75rem;
 }
 
 .rl-review-stage {
@@ -128,6 +131,39 @@
     font-size: 1.1875rem;
     line-height: 1.8;
     text-wrap: pretty;
+    white-space: pre-line;
+}
+
+.rl-review[data-expanded='false'] blockquote {
+    display: -webkit-box;
+    flex: none;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+}
+
+.rl-review-more {
+    display: none;
+    min-height: 2.75rem;
+    align-self: flex-start;
+    align-items: center;
+    margin-bottom: auto;
+    padding-block: 0.5rem;
+    color: var(--color-terracotta);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-terracotta) 35%, transparent);
+    text-underline-offset: 0.3rem;
+    cursor: pointer;
+}
+
+.rl-review-more:hover {
+    text-decoration-color: currentColor;
+}
+
+.rl-review[data-expanded] .rl-review-more {
+    display: inline-flex;
 }
 
 .rl-review-author {
@@ -156,16 +192,10 @@
         gap: 0 2rem;
     }
 
-    .rl-review-summary {
+    .rl-review-summaries {
         grid-column: 2;
-        grid-row: 1 / span 2;
+        gap: 2.5rem;
         margin-top: 0;
-        text-align: right;
-    }
-
-    .rl-reviews-intro .rl-text-link {
-        grid-column: 1;
-        margin-top: 0.75rem;
     }
 }
 
@@ -178,20 +208,13 @@
         display: block;
     }
 
-    .rl-review-summary {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
+    .rl-review-summaries {
+        gap: 1.5rem;
         margin-top: 1.5rem;
-        text-align: left;
     }
 
-    .rl-review-summary span:first-child {
-        font-size: 3.5rem;
-    }
-
-    .rl-review-summary span:last-child {
-        margin-top: 0;
+    .rl-review-score {
+        font-size: 3rem;
     }
 
     .rl-review {

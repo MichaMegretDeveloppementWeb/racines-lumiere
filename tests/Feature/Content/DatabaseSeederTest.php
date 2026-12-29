@@ -28,7 +28,7 @@ it('seeds the whole content in eight queries', function (): void {
         ->and(Treatment::query()->count())->toBe(67)
         ->and(Brand::query()->count())->toBe(7)
         ->and(Partner::query()->count())->toBe(6)
-        ->and(Review::query()->count())->toBe(6);
+        ->and(Review::query()->count())->toBe(31);
 });
 
 it('writes nothing at all when one content seeder fails', function (): void {

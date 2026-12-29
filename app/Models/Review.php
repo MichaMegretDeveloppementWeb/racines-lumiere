@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Review\ReviewSource;
 use Database\Factories\ReviewFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A customer review copied from Booksy, word for word.
+ * A customer review copied word for word from Booksy or Google.
  */
 class Review extends Model
 {
@@ -24,6 +25,7 @@ class Review extends Model
     protected function casts(): array
     {
         return [
+            'source' => ReviewSource::class,
             'reviewed_on' => 'immutable_date',
             'is_visible' => 'boolean',
         ];

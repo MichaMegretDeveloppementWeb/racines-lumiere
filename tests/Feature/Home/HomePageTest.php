@@ -58,8 +58,66 @@ it('renders the featured categories and visible reviews from the database', func
         ->assertSee(route('treatments').'#rituels-corps', false)
         ->assertSeeText('Sampaio')
         ->assertSee('href="#reviews-title"', false)
-        ->assertSeeText('5/5')
-        ->assertSeeText('6 avis Booksy');
+        ->assertSeeTextInOrder(['22 avis Booksy', '9 avis Google']);
+});
+
+it('rates each platform on its own, in the hero and above the reviews', function (): void {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeTextInOrder(['5/5 sur Booksy (22 avis)', '5/5 sur Google (9 avis)', 'Ce que vous en dites', '5/5', '22 avis Booksy', '5/5', '9 avis Google']);
+});
+
+it('names the platform of each review, and dates the Booksy ones only', function (): void {
+    Review::query()->update(['is_visible' => false]);
+    Review::factory()->create(['author_name' => 'Dated', 'treatment_label' => 'Kobido', 'reviewed_on' => '2026-12-18', 'position' => 10]);
+    Review::factory()->google()->create(['author_name' => 'Undated', 'position' => 20]);
+
+    $html = $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder(['Dated', 'Avis Booksy', '· Kobido', '· <time datetime="2026-12-18">18 décembre 2026</time>', 'Undated', 'Avis Google'], false)
+        ->getContent();
+
+    // Three copies of the dated review in the endless carousel, and none of the undated one.
+    expect(substr_count($html, '· <time datetime='))->toBe(3);
+});
+
+it('counts a rating given without text, but leaves it out of the carousel', function (): void {
+    Review::query()->update(['is_visible' => false]);
+    Review::factory()->create(['author_name' => 'Written', 'position' => 10]);
+    Review::factory()->create(['author_name' => 'Silent', 'body' => null, 'position' => 20]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeText('2 avis Booksy')
+        ->assertSeeText('Written')
+        ->assertDontSeeText('Silent')
+        ->assertDontSee('data-review-clone', false);
+});
+
+it('keeps the ratings and leaves the carousel out when no review has a text', function (): void {
+    Review::query()->update(['body' => null]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeText('22 avis Booksy')
+        ->assertDontSee('id="review-track"', false)
+        ->assertDontSee('reviewCarousel', false);
+});
+
+it('folds only a long review behind a button', function (): void {
+    Review::query()->update(['is_visible' => false]);
+    Review::factory()->create(['author_name' => 'Long', 'body' => str_repeat('Un soin rare. ', 20), 'position' => 10]);
+    Review::factory()->create(['author_name' => 'Short', 'body' => 'Parfait.', 'position' => 20]);
+
+    $html = $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('class="rl-review-more" :aria-expanded="isExpanded"', false)
+        ->assertSee(', avis de Long', false)
+        ->assertDontSee(', avis de Short', false)
+        ->getContent();
+
+    // One folded review, in each of the three copies of the endless carousel.
+    expect(substr_count($html, 'x-data="{ isExpanded: false }"'))->toBe(3);
 });
 
 it('presents the featured categories as aligned arches, each with its photo and its anchor', function (): void {
@@ -83,6 +141,7 @@ it('leaves the review section out when no review is visible', function (): void 
         ->assertOk()
         ->assertDontSeeText('Ce que vous en dites')
         ->assertDontSeeText('avis Booksy')
+        ->assertDontSeeText('avis Google')
         ->assertDontSee('href="#reviews-title"', false);
 });
 
@@ -95,7 +154,7 @@ it('provides accessible carousel controls while rendering every visible review',
         ->assertSee('aria-live="polite"', false)
         ->assertSee('data-review-clone aria-hidden="true" inert', false)
         ->assertSeeText('Sampaio')
-        ->assertSeeText('6 avis Booksy');
+        ->assertSeeText('22 avis Booksy');
 });
 
 it('omits carousel controls when there is only one visible review', function (): void {
@@ -105,23 +164,26 @@ it('omits carousel controls when there is only one visible review', function ():
     $this->get(route('home'))
         ->assertOk()
         ->assertSeeText('1 avis Booksy')
+        ->assertDontSeeText('avis Google')
         ->assertSee('id="review-track"', false)
         ->assertDontSee('data-review-clone', false)
         ->assertDontSee('aria-controls="review-track"', false);
 });
 
-it('uses the configured Booksy destinations for booking and gifts', function (): void {
+it('uses the configured destinations for booking, gifts and reviews', function (): void {
     config([
         'institute.booking_url' => 'https://booksy.com/reservation',
         'institute.gift_cards_url' => 'https://booksy.com/cartes-cadeaux',
         'institute.booksy_profile_url' => 'https://booksy.com/avis',
+        'institute.google_profile_url' => 'https://maps.google.com/avis',
     ]);
 
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('href="https://booksy.com/reservation" target="_blank" rel="noopener"', false)
         ->assertSee('href="https://booksy.com/cartes-cadeaux" target="_blank" rel="noopener"', false)
-        ->assertSee('href="https://booksy.com/avis" target="_blank" rel="noopener"', false);
+        ->assertSee('href="https://booksy.com/avis" target="_blank" rel="noopener"', false)
+        ->assertSee('href="https://maps.google.com/avis" target="_blank" rel="noopener"', false);
 });
 
 it('hides the launch offer until its discount is known', function (): void {

@@ -74,6 +74,8 @@
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
     color: var(--color-terracotta);
     font-size: 0.8125rem;
     text-decoration: underline;

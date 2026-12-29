@@ -18,7 +18,7 @@
     @include('web.home.partials.brands')
     @include('web.home.partials.quote')
     @include('web.home.partials.founders')
-    @if ($reviewSummary !== null)
+    @if ($reviewSummaries !== [])
         @include('web.home.partials.reviews')
     @endif
     @include('web.home.partials.faq')

@@ -11,6 +11,7 @@ use App\Models\TreatmentVariant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 dataset('slugged content', [
     'treatment categories' => [fn (): Factory => TreatmentCategory::factory()],
@@ -59,6 +60,19 @@ it('refuses a rating outside one to five', function (int $rating): void {
     expect(fn () => Review::factory()->create(['rating' => $rating]))
         ->toThrow(QueryException::class, 'reviews_rating_between_1_and_5');
 })->with([0, 6]);
+
+it('refuses a review from an unknown platform', function (): void {
+    $row = Review::factory()->raw(['source' => 'unknown']);
+
+    expect(fn () => DB::table('reviews')->insert($row))
+        ->toThrow(QueryException::class, 'reviews_source_is_known');
+});
+
+it('accepts a review without text or date', function (): void {
+    Review::factory()->google()->create(['body' => null]);
+
+    expect(Review::query()->whereNull('body')->whereNull('reviewed_on')->exists())->toBeTrue();
+});
 
 it('accepts the ratings at both ends of the scale', function (int $rating): void {
     Review::factory()->create(['rating' => $rating]);

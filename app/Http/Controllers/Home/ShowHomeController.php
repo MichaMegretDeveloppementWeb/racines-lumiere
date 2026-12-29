@@ -17,8 +17,8 @@ class ShowHomeController extends Controller
 
         return view('web.home.index', [
             'featuredCategories' => $menu->featuredCategories(),
-            'reviews' => $reviews,
-            'reviewSummary' => $reviewService->summaryOf($reviews),
+            'reviews' => $reviewService->writtenOf($reviews),
+            'reviewSummaries' => $reviewService->summariesOf($reviews),
         ]);
     }
 }

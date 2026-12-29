@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Review\ReviewSource;
 use App\Models\Review;
 use Database\Seeders\Content\ReviewSeeder;
 
@@ -14,6 +15,7 @@ function syntheticReviews(string $prefix, int $count): array
 {
     return array_map(fn (int $index): array => [
         'slug' => "{$prefix}-review-{$index}",
+        'source' => 'booksy',
         'author_name' => "Author {$index}",
         'rating' => 5,
         'body' => 'A review.',
@@ -24,18 +26,25 @@ function syntheticReviews(string $prefix, int $count): array
     ], range(1, $count));
 }
 
-it('seeds the six reviews of annex E', function (): void {
+it('seeds the Booksy and Google reviews of annex E, from the most recent', function (): void {
     $this->seed(ReviewSeeder::class);
 
+    $countOf = fn (ReviewSource $source): int => Review::query()->where('source', $source)->count();
     $sampaio = Review::query()->where('slug', 'sampaio-2026-04-02')->firstOrFail();
 
-    expect(Review::query()->orderBy('position')->pluck('slug')->all())->toBe([
-        'le-curieux-belfond-2026-08-05', 'sampaio-2026-04-02', 'david-2025-12-01',
-        'helene-2025-12-01', 'alain-2025-12-01', 'zoee-2025-12-01',
-    ])
+    expect($countOf(ReviewSource::Booksy))->toBe(22)
+        ->and($countOf(ReviewSource::Google))->toBe(9)
+        ->and(Review::query()->orderBy('position')->limit(4)->pluck('slug')->all())
+        ->toBe(['zoee-2026-12-18', 'dole-2026-12-18', 'edon-2026-12-16', 'google-myriam-m'])
+        ->and(Review::query()->orderByDesc('position')->value('slug'))->toBe('zoee-2025-12-01')
         ->and(Review::query()->where('rating', '<>', 5)->exists())->toBeFalse()
+        ->and(Review::query()->whereNull('body')->orderBy('position')->pluck('slug')->all())->toBe(['ducrot-2026-12-11', 'google-marc-m'])
+        ->and(Review::query()->where('source', ReviewSource::Google)->whereNotNull('reviewed_on')->exists())->toBeFalse()
+        ->and(Review::query()->where('source', ReviewSource::Booksy)->whereNull('reviewed_on')->exists())->toBeFalse()
+        ->and(Review::query()->where('body', 'like', '%…')->exists())->toBeFalse()
         ->and($sampaio->reviewed_on->toDateString())->toBe('2026-04-02')
-        ->and($sampaio->treatment_label)->toBe('Rituel Aura Botanica');
+        ->and($sampaio->treatment_label)->toBe('Rituel Aura Botanica')
+        ->and($sampaio->body)->toEndWith("l'accompagnement, l'écoute et le professionnalisme");
 });
 
 it('replays the reviews without duplicates and restores altered values', function (): void {
@@ -44,7 +53,7 @@ it('replays the reviews without duplicates and restores altered values', functio
 
     $this->seed(ReviewSeeder::class);
 
-    expect(Review::query()->count())->toBe(6)
+    expect(Review::query()->count())->toBe(31)
         ->and(Review::query()->where('slug', 'david-2025-12-01')->value('author_name'))->toBe('David');
 });
 

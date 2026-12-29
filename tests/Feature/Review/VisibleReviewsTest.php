@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Data\Review\ReviewData;
+use App\Enums\Review\ReviewSource;
 use App\Models\Review;
 use App\Services\Review\ReviewService;
 
@@ -23,12 +24,24 @@ it('sets the review text in French typography, words unchanged', function (): vo
 
     [$review] = app(ReviewService::class)->visibleReviews();
 
-    expect($review->body)->toBe("Je recommande sans hésiter\u{00A0}!")
+    expect($review->source)->toBe(ReviewSource::Booksy)
+        ->and($review->body)->toBe("Je recommande sans hésiter\u{00A0}!")
         ->and($review->reviewedOn->toDateString())->toBe('2026-04-02');
+});
+
+it('reads an undated Google rating given without text as it is', function (): void {
+    Review::factory()->google()->create(['body' => null]);
+
+    [$review] = app(ReviewService::class)->visibleReviews();
+
+    expect($review->source)->toBe(ReviewSource::Google)
+        ->and($review->body)->toBeNull()
+        ->and($review->reviewedOn)->toBeNull();
 });
 
 it('reads the reviews in a single query', function (): void {
     Review::factory()->count(3)->create();
+    Review::factory()->google()->count(2)->create();
 
     expect(queryCount(fn () => app(ReviewService::class)->visibleReviews()))->toBe(1);
 });

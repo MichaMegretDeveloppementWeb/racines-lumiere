@@ -5,8 +5,15 @@
         <x-web.booking.button>{{ $institute->isOpen ? 'Réserver mon rituel' : 'Réserver dès maintenant' }}</x-web.booking.button>
         <div class="rl-hero-meta">
             <p class="rl-hero-location">{{ $institute->city }}, en Chablais · Sur rendez-vous</p>
-            @if ($reviewSummary !== null)
-                <a href="#reviews-title" class="rl-hero-rating">{{ $reviewSummary->averageLabel() }}/5 · {{ $reviewSummary->count }} avis Booksy</a>
+            @if ($reviewSummaries !== [])
+                <a href="#reviews-title" class="rl-hero-rating">
+                    @foreach ($reviewSummaries as $summary)
+                        @if (! $loop->first)
+                            <span aria-hidden="true">·</span>
+                        @endif
+                        <span>{{ $summary->averageLabel() }}/5 sur {{ $summary->source->label() }} ({{ $summary->count }} avis)</span>
+                    @endforeach
+                </a>
             @endif
         </div>
     </div>

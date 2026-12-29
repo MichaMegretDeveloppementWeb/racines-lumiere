@@ -24,14 +24,17 @@ return [
     | Booking
     |--------------------------------------------------------------------------
     |
-    | Every booking happens on Booksy. The profile page carries the reviews,
-    | and the gift cards link stays null while no direct link is known.
+    | Every booking happens on Booksy. The Booksy profile and the Google Maps
+    | listing carry the reviews, and the gift cards link stays null while no
+    | direct link is known.
     |
     */
 
     'booking_url' => 'https://racines-lumiere-rituels.booksy.com/a/',
 
     'booksy_profile_url' => 'https://booksy.com/fr-fr/67263_racines-lumiere_instituts-de-beaute_121598_veigy-foncenex',
+
+    'google_profile_url' => 'https://maps.google.com/?cid=15194068256280987005',
 
     'gift_cards_url' => null,
 

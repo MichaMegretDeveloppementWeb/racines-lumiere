@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace App\Data\Review;
 
+use App\Enums\Review\ReviewSource;
+
+/**
+ * The rating of one platform, on all of its visible reviews, and where to read them.
+ */
 final readonly class ReviewSummaryData
 {
     public function __construct(
+        public ReviewSource $source,
         public float $averageRating,
         public int $count,
+        public string $profileUrl,
     ) {}
 
     /**
