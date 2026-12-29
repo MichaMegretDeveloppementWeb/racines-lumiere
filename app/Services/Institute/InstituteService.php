@@ -6,6 +6,7 @@ namespace App\Services\Institute;
 
 use App\Data\Institute\InstituteData;
 use App\Data\Institute\LaunchOfferData;
+use App\Data\Institute\PublisherData;
 use App\Services\Partner\TrustedCircleService;
 use Illuminate\Contracts\Config\Repository;
 
@@ -37,6 +38,7 @@ class InstituteService
             accessNote: $this->config->get('institute.address.access_note'),
             hasTrustedCircle: $this->trustedCircle->hasVisiblePartners(),
             launchOffer: $this->launchOffer(),
+            publisher: $this->publisher(),
             latitude: $this->config->get('institute.geo.latitude'),
             longitude: $this->config->get('institute.geo.longitude'),
             brochureUrl: $this->brochureUrl(),
@@ -55,6 +57,25 @@ class InstituteService
         }
 
         return asset($path).'?v='.filemtime(public_path($path));
+    }
+
+    /**
+     * The company that publishes the site, as configured.
+     */
+    private function publisher(): PublisherData
+    {
+        return new PublisherData(
+            legalName: (string) $this->config->get('institute.publisher.legal_name'),
+            legalForm: (string) $this->config->get('institute.publisher.legal_form'),
+            shareCapital: (string) $this->config->get('institute.publisher.share_capital'),
+            street: (string) $this->config->get('institute.publisher.head_office.street'),
+            postalCode: (string) $this->config->get('institute.publisher.head_office.postal_code'),
+            city: (string) $this->config->get('institute.publisher.head_office.city'),
+            siret: (string) $this->config->get('institute.publisher.siret'),
+            tradeRegister: (string) $this->config->get('institute.publisher.trade_register'),
+            vatNumber: (string) $this->config->get('institute.publisher.vat_number'),
+            publicationDirector: (string) $this->config->get('institute.publisher.publication_director'),
+        );
     }
 
     /**

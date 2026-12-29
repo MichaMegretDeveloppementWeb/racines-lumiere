@@ -23,7 +23,7 @@
             <h2 id="controller-title">Qui utilise<br>vos informations ?</h2>
             <div>
                 <p>Racines &amp; Lumière utilise les informations transmises par le formulaire pour répondre à votre demande.</p>
-                <p class="rl-legal-pending">Identité juridique et siège du responsable du traitement : à compléter.</p>
+                <p>Le responsable du traitement est {{ $institute->publisher->legalName }}, {{ $institute->publisher->legalForm }} dont le siège est situé au {{ $institute->publisher->street }}, {{ $institute->publisher->postalCode }} {{ $institute->publisher->city }}.</p>
                 <p>Pour toute question relative à vos données : <a href="mailto:{{ $institute->email }}">{{ $institute->email }}</a>.</p>
             </div>
         </section>

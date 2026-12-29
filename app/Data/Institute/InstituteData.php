@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Data\Institute;
 
 /**
- * What every page knows about the institute: its opening state, its links and how to reach it.
+ * What every page knows about the institute: its opening state, its links, how to reach it and who publishes the site.
  */
 final readonly class InstituteData
 {
@@ -23,6 +23,7 @@ final readonly class InstituteData
         public ?string $accessNote,
         public bool $hasTrustedCircle,
         public ?LaunchOfferData $launchOffer,
+        public PublisherData $publisher,
         public ?float $latitude = null,
         public ?float $longitude = null,
         public ?string $brochureUrl = null,

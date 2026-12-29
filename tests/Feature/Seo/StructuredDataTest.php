@@ -254,6 +254,21 @@ it('gives the line of the institute in its international form', function (): voi
         ->and($institute['contactPoint']['telephone'])->toBe('+33 4 80 95 85 09');
 });
 
+it('identifies the company behind the institute by its legal name and its numbers without spaces', function (): void {
+    config([
+        'institute.publisher.legal_name' => 'Société Exemple',
+        'institute.publisher.siret' => '123 456 789 00012',
+        'institute.publisher.vat_number' => 'FR 00 123 456 789',
+    ]);
+
+    [$institute] = nodesOfType(structuredGraph($this->get(route('story'))->assertOk()), 'BeautySalon');
+
+    expect($institute['name'])->toBe('Racines & Lumière')
+        ->and($institute['legalName'])->toBe('Société Exemple')
+        ->and($institute['taxID'])->toBe('12345678900012')
+        ->and($institute['vatID'])->toBe('FR00123456789');
+});
+
 it('never marks up the reviews', function (): void {
     $this->seed(DatabaseSeeder::class);
 

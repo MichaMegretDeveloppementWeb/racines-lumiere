@@ -88,6 +88,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Publisher
+    |--------------------------------------------------------------------------
+    |
+    | The company that runs the institute and publishes the site, as the legal
+    | notice writes it. The structured data reads its numbers without spaces.
+    |
+    */
+
+    'publisher' => [
+        'legal_name' => 'Maison Racines & Lumière',
+        'legal_form' => 'SARL',
+        'share_capital' => "2\u{202F}000\u{00A0}€",
+        'head_office' => [
+            'street' => '205 avenue des Charmes',
+            'postal_code' => '74140',
+            'city' => 'Sciez',
+        ],
+        'siret' => '852 797 414 00038',
+        'trade_register' => 'RCS Thonon-les-Bains 852 797 414',
+        'vat_number' => 'FR 85 852 797 414',
+        'publication_director' => 'Aurore Pillonetto et Lorie Morgenstern, cogérantes',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Treatment Menu Brochure
     |--------------------------------------------------------------------------
     |

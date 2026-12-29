@@ -22,15 +22,15 @@
         <section id="editeur" class="rl-legal-section" aria-labelledby="publisher-title">
             <h2 id="publisher-title">L’éditeur du site</h2>
             <div>
-                <p>Ce site présente Racines &amp; Lumière, maison de beauté holistique située à {{ $institute->city }}.</p>
+                <p>Ce site présente Racines &amp; Lumière, maison de beauté holistique située à {{ $institute->city }}. Il est édité par la société qui exploite l’institut.</p>
                 <dl>
-                    <div><dt>Dénomination sociale</dt><dd>À compléter</dd></div>
-                    <div><dt>Forme juridique et capital</dt><dd>À compléter</dd></div>
-                    <div><dt>Siège social</dt><dd>À compléter</dd></div>
-                    <div><dt>SIRET et immatriculation au RCS</dt><dd>À compléter</dd></div>
-                    <div><dt>Numéro de TVA</dt><dd>À compléter, si applicable</dd></div>
-                    <div><dt>Direction de la publication</dt><dd>À compléter</dd></div>
-                    <div><dt>Adresse de l’institut</dt><dd>{{ $institute->street }}<br>{{ $institute->postalCode }} {{ $institute->city }}</dd></div>
+                    <div><dt>Dénomination sociale</dt><dd>{{ $institute->publisher->legalName }}</dd></div>
+                    <div><dt>Forme juridique et capital</dt><dd>{{ $institute->publisher->legalForm }} au capital de {{ $institute->publisher->shareCapital }}</dd></div>
+                    <div><dt>Siège social</dt><dd>{{ $institute->publisher->street }}<br>{{ $institute->publisher->postalCode }} {{ $institute->publisher->city }}</dd></div>
+                    <div><dt>SIRET</dt><dd>{{ $institute->publisher->siret }}</dd></div>
+                    <div><dt>Immatriculation</dt><dd>{{ $institute->publisher->tradeRegister }}</dd></div>
+                    <div><dt>Numéro de TVA intracommunautaire</dt><dd>{{ $institute->publisher->vatNumber }}</dd></div>
+                    <div><dt>Direction de la publication</dt><dd>{{ $institute->publisher->publicationDirector }}</dd></div>
                     <div><dt>E-mail</dt><dd><a href="mailto:{{ $institute->email }}">{{ $institute->email }}</a></dd></div>
                     <div><dt>Téléphone</dt><dd>{{ $institute->phone ?? 'À compléter' }}</dd></div>
                 </dl>
